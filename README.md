@@ -31,7 +31,7 @@ I built a [Hermes-based](https://hermesagent.com/) agent stack with scripted swi
 flowchart LR
     U[Terminal or Telegram] --> H[Hermes agent]
     H --> M{Model selection}
-    M --> L["Local open-source models<br/>llama.cpp + Metal"]
+    M --> L["Local open-source model"]
     L --> O[Ornith-9B]
     L -.-> LO[Other compatible GGUF models]
     M --> C["Cloud models<br/>OpenRouter"]
