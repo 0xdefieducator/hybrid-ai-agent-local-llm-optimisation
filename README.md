@@ -4,7 +4,11 @@ Hybrid AI agent with a locally hosted open-source model and [OpenRouter](https:/
 
 I built a [Hermes-based](https://hermesagent.com/) agent stack with scripted switching between OpenRouter and locally hosted **Ornith-9B**, [GBrain](https://github.com/garrytan/gbrain) retrieval from an automatically synced [Obsidian](https://obsidian.md/) vault, Docker-isolated tool execution and Telegram access. On a **24 GB M4 Pro**, I tuned Ornith-9B inference with **llama.cpp and Metal**. Eight-bit key/value (KV) caching halved cache memory per token relative to 16-bit caching and supported a **128K-token default**, twice Hermes' 64K-token minimum.
 
-**💻 Tech Stack**
+![Illustrative animation of a Telegram conversation routed through Hermes as its model changes from local Ornith-9B to OpenRouter](assets/hybrid-agent-demo.gif)
+
+*Example shows endresult with script based switching between local model and openrouter cloud models and remote phone access via telegram.*
+
+## **💻 Tech Stack**
 
 - **Hermes Agent** for the agent and tool workflow.
 - **llama.cpp, Apple Metal and Ornith-9B GGUF** for local inference, with **OpenRouter** for cloud inference.
@@ -13,9 +17,7 @@ I built a [Hermes-based](https://hermesagent.com/) agent stack with scripted swi
 - **Telegram** for phone access to the agent.
 - **Bash and macOS launchd** for model switching and scheduled memory imports.
 
-![Illustrative animation of a Telegram conversation routed through Hermes as its model changes from local Ornith-9B to OpenRouter](assets/hybrid-agent-demo.gif)
 
-*Illustrative walkthrough. No private messages or live service output are shown.*
 
 ## What I built
 
@@ -30,8 +32,8 @@ I built a [Hermes-based](https://hermesagent.com/) agent stack with scripted swi
 flowchart LR
     U[Terminal or Telegram] --> H[Hermes agent]
     H --> M{Model selection}
-    M --> L[Ornith-9B<br/>llama.cpp + Metal]
-    M --> C[OpenRouter]
+    M --> L["Local open-source model<br/>Ornith-9B via llama.cpp + Metal"]
+    M --> C["Cloud model<br/>OpenRouter"]
     H --> G[GBrain via MCP]
     V[Obsidian vault] --> S[Scheduled import]
     S --> P[PostgreSQL + pgvector]
