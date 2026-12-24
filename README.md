@@ -1,8 +1,8 @@
 # Hybrid AI Agent & Local LLM Optimisation
 
-Hybrid AI agent with a locally hosted open-source model and OpenRouter, persistent memory, sandboxed tools and Telegram access.
+Hybrid AI agent with a locally hosted open-source model and [OpenRouter](https://openrouter.ai/), persistent memory, sandboxed tools and Telegram access.
 
-I built a [Hermes-based](https://hermesagent.com/) agent stack with scripted switching between OpenRouter and locally hosted **Ornith-9B**, GBrain retrieval from an automatically synced Obsidian vault, Docker-isolated tool execution and Telegram access. On a **24 GB M4 Pro**, I tuned Ornith-9B inference with **llama.cpp and Metal**. Eight-bit key/value (KV) caching halved cache memory per token relative to 16-bit caching and supported a **128K-token default**, twice Hermes' 64K-token minimum.
+I built a [Hermes-based](https://hermesagent.com/) agent stack with scripted switching between OpenRouter and locally hosted **Ornith-9B**, [GBrain](https://github.com/garrytan/gbrain) retrieval from an automatically synced [Obsidian](https://obsidian.md/) vault, Docker-isolated tool execution and Telegram access. On a **24 GB M4 Pro**, I tuned Ornith-9B inference with **llama.cpp and Metal**. Eight-bit key/value (KV) caching halved cache memory per token relative to 16-bit caching and supported a **128K-token default**, twice Hermes' 64K-token minimum.
 
 **💻 Tech Stack**
 
@@ -60,7 +60,7 @@ I connected GBrain to a separate Obsidian vault through the Model Context Protoc
 
 Telegram lets me reach the agent from my phone while the Mac is awake. The tool sandbox limits the directories made available to the agent. Credentials, model files, private notes and Telegram identifiers are excluded from this repository.
 
-## Step-by-step setup
+## Step-by-step Setup
 
 This walkthrough describes the arrangement I built on an Apple Silicon Mac. Install [Hermes](https://hermesagent.com/), [GBrain](https://github.com/garrytan/gbrain), [Obsidian](https://obsidian.md/), a Docker runtime such as [OrbStack](https://orbstack.dev/) and the build tools for [llama.cpp](https://github.com/ggml-org/llama.cpp) first. Keep API keys, the Telegram bot token and the vault outside this repository.
 
