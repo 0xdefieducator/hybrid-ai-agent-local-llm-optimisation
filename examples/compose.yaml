@@ -1,0 +1,15 @@
+services:
+  gbrain-postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: gbrain
+      POSTGRES_PASSWORD: ${GBRAIN_POSTGRES_PASSWORD:?Set GBRAIN_POSTGRES_PASSWORD locally}
+      POSTGRES_DB: gbrain
+    volumes:
+      - gbrain-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  gbrain-postgres-data:

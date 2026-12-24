@@ -1,0 +1,13 @@
+.env
+*.env
+!*.env.example
+*.log
+*.gguf
+*.db
+*.sqlite*
+*.pglite/
+ai-vault/
+workspace/
+models/
+llama.cpp/
+.DS_Store
