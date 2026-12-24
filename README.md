@@ -4,8 +4,9 @@ Hybrid AI agent with a locally hosted open-source model and [OpenRouter](https:/
 
 I built a [Hermes-based](https://hermesagent.com/) agent stack with scripted switching between OpenRouter and locally hosted **Ornith-9B**, [GBrain](https://github.com/garrytan/gbrain) retrieval from an automatically synced [Obsidian](https://obsidian.md/) vault, Docker-isolated tool execution and Telegram access. On a **24 GB M4 Pro**, I tuned Ornith-9B inference with **llama.cpp and Metal**. Eight-bit key/value (KV) caching halved cache memory per token relative to 16-bit caching and supported a **128K-token default**, twice Hermes' 64K-token minimum.
 
-![Illustrative animation of a Telegram conversation routed through Hermes as its model changes from local Ornith-9B to OpenRouter](assets/hybrid-agent-demo.gif)
-*Example shows endresult with script based switching between local model and openrouter cloud models and remote phone access via telegram.*
+![Screen recording showing Hermes running a local model, switching to OpenRouter, and receiving a Telegram message](assets/hermes-telegram-model-switch.gif)
+
+*Recorded walkthrough of local model use, the OpenRouter switch, Telegram access and the Docker environment.*
 
 ## **💻 Tech Stack**
 
