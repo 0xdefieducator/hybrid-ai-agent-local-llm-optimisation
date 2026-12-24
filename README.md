@@ -5,7 +5,6 @@ Hybrid AI agent with a locally hosted open-source model and [OpenRouter](https:/
 I built a [Hermes-based](https://hermesagent.com/) agent stack with scripted switching between OpenRouter and locally hosted **Ornith-9B**, [GBrain](https://github.com/garrytan/gbrain) retrieval from an automatically synced [Obsidian](https://obsidian.md/) vault, Docker-isolated tool execution and Telegram access. On a **24 GB M4 Pro**, I tuned Ornith-9B inference with **llama.cpp and Metal**. Eight-bit key/value (KV) caching halved cache memory per token relative to 16-bit caching and supported a **128K-token default**, twice Hermes' 64K-token minimum.
 
 ![Illustrative animation of a Telegram conversation routed through Hermes as its model changes from local Ornith-9B to OpenRouter](assets/hybrid-agent-demo.gif)
-
 *Example shows endresult with script based switching between local model and openrouter cloud models and remote phone access via telegram.*
 
 ## **💻 Tech Stack**
@@ -32,8 +31,13 @@ I built a [Hermes-based](https://hermesagent.com/) agent stack with scripted swi
 flowchart LR
     U[Terminal or Telegram] --> H[Hermes agent]
     H --> M{Model selection}
-    M --> L["Local open-source model<br/>Ornith-9B via llama.cpp + Metal"]
-    M --> C["Cloud model<br/>OpenRouter"]
+    M --> L["Local open-source models<br/>llama.cpp + Metal"]
+    L --> O[Ornith-9B]
+    L -.-> LO[Other compatible GGUF models]
+    M --> C["Cloud models<br/>OpenRouter"]
+    C -.-> F[Claude Fable 5.2]
+    C -.-> A[GPT-6.3 Astra]
+    C -.-> DS[DeepSeek V4.1 Flash 1214]
     H --> G[GBrain via MCP]
     V[Obsidian vault] --> S[Scheduled import]
     S --> P[PostgreSQL + pgvector]
@@ -41,6 +45,8 @@ flowchart LR
     H --> D[Docker tool sandbox]
     D --> W[Mounted workspace]
 ```
+
+Ornith-9B is the local model used in this build. The other boxes show selectable options, including [Claude Fable 5.2](https://openrouter.ai/anthropic/claude-fable-5.2), [GPT-6.3 Astra](https://openrouter.ai/openai/gpt-6.3-astra) and [DeepSeek V4.1 Flash 1214](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214) on OpenRouter. The cloud switch accepts a model slug, while local model choices depend on available hardware.
 
 Hermes supplies the agent and tool loop. My work was integrating its model, memory, sandbox and messaging layers, then tuning and troubleshooting the deployment. Model calls and the MCP connection run on the host. Hermes runs shell and file tools in a Docker container with explicitly mounted directories.
 
