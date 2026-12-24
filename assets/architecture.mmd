@@ -1,0 +1,16 @@
+flowchart LR
+    U[Terminal or Telegram] --> H[Hermes agent]
+    H --> M{Model selection}
+    M --> L["Local open-source model"]
+    L --> O[Ornith-9B]
+    L -.-> LO[Other compatible GGUF models]
+    M --> C["Cloud models<br/>OpenRouter"]
+    C -.-> F[Claude Fable 5.2]
+    C -.-> A[GPT-6.3 Astra]
+    C -.-> DS[DeepSeek V4.1 Flash 1214]
+    H --> G[GBrain via MCP]
+    V[Obsidian vault] --> S[Scheduled import]
+    S --> P[PostgreSQL + pgvector]
+    P --> G
+    H --> D[Docker tool sandbox]
+    D --> W[Mounted workspace]
