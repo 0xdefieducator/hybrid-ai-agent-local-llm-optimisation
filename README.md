@@ -28,24 +28,9 @@ I built a [Hermes-based](https://hermesagent.com/) agent stack with scripted swi
 | [Memory sync](scripts/gbrain-sync.sh) | Imports vault notes into GBrain on a launchd schedule. |
 | [Database example](examples/compose.yaml) | Runs PostgreSQL 16 with pgvector for GBrain memory. |
 
-```mermaid
-flowchart LR
-    U[Terminal or Telegram] --> H[Hermes agent]
-    H --> M{Model selection}
-    M --> L["Local open-source model"]
-    L --> O[Ornith-9B]
-    L -.-> LO[Other compatible GGUF models]
-    M --> C["Cloud models<br/>OpenRouter"]
-    C -.-> F[Claude Fable 5.2]
-    C -.-> A[GPT-6.3 Astra]
-    C -.-> DS[DeepSeek V4.1 Flash 1214]
-    H --> G[GBrain via MCP]
-    V[Obsidian vault] --> S[Scheduled import]
-    S --> P[PostgreSQL + pgvector]
-    P --> G
-    H --> D[Docker tool sandbox]
-    D --> W[Mounted workspace]
-```
+[![Hybrid agent architecture with local open-source and OpenRouter cloud model choices](assets/architecture.png)](assets/architecture.png)
+
+[Editable diagram source](assets/architecture.mmd)
 
 Ornith-9B is the local model used in this build. The other boxes show selectable options, including [Claude Fable 5.2](https://openrouter.ai/anthropic/claude-fable-5.2), [GPT-6.3 Astra](https://openrouter.ai/openai/gpt-6.3-astra) and [DeepSeek V4.1 Flash 1214](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214) or any of the other 800+ models available on OpenRouter. The cloud switch accepts a model slug, while local model choices depend on available hardware.
 
