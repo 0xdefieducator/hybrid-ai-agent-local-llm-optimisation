@@ -46,27 +46,9 @@ flowchart LR
     D --> W[Mounted workspace]
 ```
 
-Ornith-9B is the local model used in this build. The other boxes show selectable options, including [Claude Fable 5.2](https://openrouter.ai/anthropic/claude-fable-5.2), [GPT-6.3 Astra](https://openrouter.ai/openai/gpt-6.3-astra) and [DeepSeek V4.1 Flash 1214](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214) on OpenRouter. The cloud switch accepts a model slug, while local model choices depend on available hardware.
+Ornith-9B is the local model used in this build. The other boxes show selectable options, including [Claude Fable 5.2](https://openrouter.ai/anthropic/claude-fable-5.2), [GPT-6.3 Astra](https://openrouter.ai/openai/gpt-6.3-astra) and [DeepSeek V4.1 Flash 1214](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214) or any of the other 800+ models available on OpenRouter. The cloud switch accepts a model slug, while local model choices depend on available hardware.
 
 Hermes supplies the agent and tool loop. My work was integrating its model, memory, sandbox and messaging layers, then tuning and troubleshooting the deployment. Model calls and the MCP connection run on the host. Hermes runs shell and file tools in a Docker container with explicitly mounted directories.
-
-## Local inference and measured trade-offs
-
-I built llama.cpp from source and served a Q6 GGUF of Ornith-9B on Metal. The launcher uses flash attention, GPU offload, one parallel slot and `q8_0` for both key and value caches. In my tests, 16-bit caching used about **128 KB per token** and 8-bit caching about **64 KB per token**. With the Mac's default GPU memory limit, the 8-bit configuration supported a 128K-token server context without an operating-system change.
-
-| KV cache | Prompt processing at 16K context | Cache per token | Outcome |
-| --- | ---: | ---: | --- |
-| 16-bit keys / 16-bit values | 257.8 tokens/s | 128 KB | Less context available in memory |
-| 8-bit keys / 8-bit values | 241.7 tokens/s | 64 KB | Selected for the 128K default |
-| 8-bit keys / 4-bit values | 37.5 tokens/s | About 50 KB | Rejected after a large speed regression |
-
-These figures come from the local development benchmarks on this M4 Pro. A separate baseline `llama-bench` run measured approximately 316 prompt tokens/s and 27 generated tokens/s with the Q6 model. The 128K setting was also verified through a Hermes request to the local server. Results will vary with model, runtime, context depth and hardware.
-
-## Persistent memory and a production issue
-
-I connected GBrain to a separate Obsidian vault through the Model Context Protocol (MCP). A launchd job imports vault changes every five minutes. Adding a long-running Telegram gateway exposed a concurrency problem. The gateway kept a GBrain connection open, which blocked updates to the original single-writer PGLite index. I moved the index to local PostgreSQL with pgvector and verified that imports worked while the gateway remained connected.
-
-Telegram lets me reach the agent from my phone while the Mac is awake. The tool sandbox limits the directories made available to the agent. Credentials, model files, private notes and Telegram identifiers are excluded from this repository.
 
 ## Step-by-step Setup
 
@@ -132,3 +114,23 @@ hermes gateway start
 During `hermes gateway setup`, provide your Telegram bot token and allowlist only the accounts you want to use. Send a test message from an allowed account, switch models and send another. The Mac must remain awake for the gateway to respond.
 
 The repository contains integration scripts and examples. The upstream Hermes, llama.cpp and GBrain source trees, model weights, credentials and private notes are external. This portfolio copy has been checked against my local setup, but has not been run on a fresh installation.
+
+## What I learned from this project
+
+### Local inference trade-offs
+
+I built llama.cpp from source and served a Q6 GGUF of Ornith-9B on Metal. The launcher uses flash attention, GPU offload, one parallel slot and `q8_0` for both key and value caches. In my tests, 16-bit caching used about **128 KB per token** and 8-bit caching about **64 KB per token**. With the Mac's default GPU memory limit, the 8-bit configuration supported a 128K-token server context without an operating-system change.
+
+| KV cache | Prompt processing at 16K context | Cache per token | Outcome |
+| --- | ---: | ---: | --- |
+| 16-bit keys / 16-bit values | 257.8 tokens/s | 128 KB | Less context available in memory |
+| 8-bit keys / 8-bit values | 241.7 tokens/s | 64 KB | Selected for the 128K default |
+| 8-bit keys / 4-bit values | 37.5 tokens/s | About 50 KB | Rejected after a large speed regression |
+
+These figures come from the local development benchmarks on this M4 Pro. A separate baseline `llama-bench` run measured approximately 316 prompt tokens/s and 27 generated tokens/s with the Q6 model. The 128K setting was also verified through a Hermes request to the local server. Results will vary with model, runtime, context depth and hardware.
+
+### Keeping memory available with Telegram
+
+I connected GBrain to a separate Obsidian vault through the Model Context Protocol (MCP). A launchd job imports vault changes every five minutes. Adding a long-running Telegram gateway exposed a concurrency problem. The gateway kept a GBrain connection open, which blocked updates to the original single-writer PGLite index. I moved the index to local PostgreSQL with pgvector and verified that imports worked while the gateway remained connected.
+
+Telegram lets me reach the agent from my phone while the Mac is awake. The tool sandbox limits the directories made available to the agent. Credentials, model files, private notes and Telegram identifiers are excluded from this repository.
